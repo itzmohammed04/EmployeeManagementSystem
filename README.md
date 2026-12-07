@@ -1,3 +1,4 @@
+
 # Employee Management System
 
 A web-based Employee Management System developed using Python Flask and SQLite.
@@ -54,6 +55,7 @@ EmployeeManagementSystem/
 
 ```bash
 git clone https://github.com/itzmohammed04/EmployeeManagementSystem.git
+```
 
 ### 2. Open the project folder
 
@@ -69,7 +71,7 @@ python -m venv venv
 
 ### 4. Activate the virtual environment
 
-Windows:
+For Windows:
 
 ```bash
 venv\Scripts\activate
@@ -96,4 +98,3 @@ http://127.0.0.1:5000/
 ## Project Purpose
 
 This project was developed to practise Python programming, Flask web development, SQLite database operations, and frontend development.
-
