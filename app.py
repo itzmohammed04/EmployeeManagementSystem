@@ -5,6 +5,7 @@ import re
 import math
 import csv
 import io
+import database
 
 app = Flask(__name__)
 
@@ -292,7 +293,6 @@ def export_employees():
 
     # Create CSV file in memory
     output = io.StringIO(newline="")
-
     writer = csv.writer(output)
 
     # CSV column headings
@@ -307,7 +307,6 @@ def export_employees():
 
     # Add employee records
     for employee in employees:
-
         writer.writerow([
             employee["employee_id"],
             employee["employee_name"],
