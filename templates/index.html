@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Employee Management System</h1>
+            <p>Welcome to your Employee Management Dashboard!</p>
+        </div>
+
+        <!-- Success Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div style="background: #dcfce7; color: #166534; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Dashboard Statistics -->
+        <div class="dashboard-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <h3>Total Employees</h3>
+                <h1>{{ total_employees }}</h1>
+                <p>Currently registered employees</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🏢</div>
+                <h3>Departments</h3>
+                <h1>{{ department_stats|length }}</h1>
+                <p>Active departments</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <h3>Total Salary Expense</h3>
+                <h1>₹{{ "%.2f"|format(total_salary) }}</h1>
+                <p>Combined employee salary</p>
+            </div>
+
+        </div>
+
+        <!-- Department Statistics -->
+        <div class="dashboard-card">
+
+            <h2>Department Statistics</h2>
+
+            <div class="department-grid">
+
+                {% for department in department_stats %}
+
+                <div class="department-box">
+                    <h3>{{ department["department"] }}</h3>
+                    <p>{{ department["total"] }} Employees</p>
+                </div>
+
+                {% else %}
+
+                <p>No department information available.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Manage Employees -->
+        <div class="dashboard-card manage-section">
+
+            <div>
+                <h2>Manage Employees</h2>
+                <p>Add and manage your company employees.</p>
+            </div>
+
+            <div class="manage-buttons">
+
+                <a href="{{ url_for('add_employee') }}" class="add-button">
+                    + Add New Employee
+                </a>
+
+                <a href="{{ url_for('export_employees') }}" class="export-button">
+                    ↓ Export Employees
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Employee List -->
+        <div class="dashboard-card">
+
+            <div class="employee-heading">
+                <div>
+                    <h2>Employee List</h2>
+                    <p>View and manage registered employees.</p>
+                </div>
+
+                <span class="employee-count">
+                    {{ total_employees }} Employees
+                </span>
+            </div>
+
+            <!-- Search, Department Filter and Sorting -->
+            <div class="filter-container">
+
+                <input
+                    type="text"
+                    id="employeeSearch"
+                    placeholder="🔍 Search employees..."
+                    class="search-input"
+                >
+
+                <select id="departmentFilter" class="search-input">
+
+                    <option value="all">All Departments</option>
+
+                    {% for department in department_stats %}
+                    <option value="{{ department['department']|lower }}">
+                        {{ department["department"] }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+
+                <select id="sortEmployees" class="search-input">
+
+                    <option value="default">Default Order</option>
+                    <option value="name-asc">Name: A - Z</option>
+                    <option value="name-desc">Name: Z - A</option>
+                    <option value="salary-asc">Salary: Low to High</option>
+                    <option value="salary-desc">Salary: High to Low</option>
+                    <option value="id-desc">Newest Employee First</option>
+
+                </select>
+
+            </div>
+
+            <!-- Employee Table -->
+            <div class="table-container">
+
+                <table id="employeeTable">
+
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Designation</th>
+                            <th>Salary</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="employeeTableBody">
+
+                        {% if employees %}
+
+                            {% for employee in employees %}
+
+                            <tr
+                                data-department="{{ employee['department']|lower }}"
+                                data-name="{{ employee['employee_name']|lower }}"
+                                data-salary="{{ employee['salary'] }}"
+                                data-id="{{ employee['employee_id'] }}"
+                            >
+
+                                <td>#{{ employee["employee_id"] }}</td>
+
+                                <td>
+                                    <strong>{{ employee["employee_name"] }}</strong>
+                                </td>
+
+                                <td>{{ employee["email"] }}</td>
+
+                                <td>
+                                    <span class="department-badge">
+                                        {{ employee["department"] }}
+                                    </span>
+                                </td>
+
+                                <td>{{ employee["designation"] }}</td>
+
+                                <td>
+                                    ₹{{ "%.2f"|format(employee["salary"]|float) }}
+                                </td>
+
+                                <!-- Action Buttons -->
+                                <td class="action-cell">
+
+                                    <a href="{{ url_for('view_employee', employee_id=employee['employee_id']) }}"
+                                       class="view-button">
+                                        View
+                                    </a>
+
+                                    <a href="{{ url_for('edit_employee', employee_id=employee['employee_id']) }}"
+                                       class="edit-button">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for('delete_employee', employee_id=employee['employee_id']) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this employee?');"
+                                          style="display:inline;">
+
+                                        <button type="submit" class="delete-button">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="7" class="empty-message">
+                                    No employees found!
+                                </td>
+                            </tr>
+
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+                <p id="noSearchResults" class="empty-message" style="display:none;">
+                    No employees found!
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Search, Filter and Sorting JavaScript -->
+    <script>
+
+        const searchInput = document.getElementById("employeeSearch");
+
+        const departmentFilter = document.getElementById("departmentFilter");
+
+        const sortEmployees = document.getElementById("sortEmployees");
+
+        const employeeTableBody = document.getElementById("employeeTableBody");
+
+        const noResultsMessage = document.getElementById("noSearchResults");
+
+        const employeeRows = Array.from(
+            document.querySelectorAll("#employeeTableBody tr[data-department]")
+        );
+
+        // Save original employee order
+        const originalOrder = [...employeeRows];
+
+
+        function filterAndSortEmployees() {
+
+            const searchValue = searchInput.value.toLowerCase().trim();
+
+            const selectedDepartment = departmentFilter.value;
+
+            const selectedSort = sortEmployees.value;
+
+            // Sort employees
+            let sortedRows = [...originalOrder];
+
+            if (selectedSort === "name-asc") {
+
+                sortedRows.sort((a, b) =>
+                    a.dataset.name.localeCompare(b.dataset.name)
+                );
+
+            } else if (selectedSort === "name-desc") {
+
+                sortedRows.sort((a, b) =>
+                    b.dataset.name.localeCompare(a.dataset.name)
+                );
+
+            } else if (selectedSort === "salary-asc") {
+
+                sortedRows.sort((a, b) =>
+                    Number(a.dataset.salary) - Number(b.dataset.salary)
+                );
+
+            } else if (selectedSort === "salary-desc") {
+
+                sortedRows.sort((a, b) =>
+                    Number(b.dataset.salary) - Number(a.dataset.salary)
+                );
+
+            } else if (selectedSort === "id-desc") {
+
+                sortedRows.sort((a, b) =>
+                    Number(b.dataset.id) - Number(a.dataset.id)
+                );
+
+            }
+
+            // Put sorted rows back into the table
+            sortedRows.forEach(function(row) {
+
+                employeeTableBody.appendChild(row);
+
+            });
+
+            // Apply search and department filter
+            let visibleEmployees = 0;
+
+            sortedRows.forEach(function(row) {
+
+                const rowText = row.innerText.toLowerCase();
+
+                const employeeDepartment = row.dataset.department;
+
+                const matchesSearch = rowText.includes(searchValue);
+
+                const matchesDepartment =
+                    selectedDepartment === "all" ||
+                    employeeDepartment === selectedDepartment;
+
+                if (matchesSearch && matchesDepartment) {
+
+                    row.style.display = "";
+                    visibleEmployees++;
+
+                } else {
+
+                    row.style.display = "none";
+
+                }
+
+            });
+
+            // Display no results message
+            if (visibleEmployees === 0) {
+
+                noResultsMessage.style.display = "block";
+
+            } else {
+
+                noResultsMessage.style.display = "none";
+
+            }
+
+        }
+
+
+        // Search event
+        searchInput.addEventListener("input", filterAndSortEmployees);
+
+        // Department filter event
+        departmentFilter.addEventListener("change", filterAndSortEmployees);
+
+        // Sorting event
+        sortEmployees.addEventListener("change", filterAndSortEmployees);
+
+    </script>
+
+</body>
+</html>
