@@ -98,3 +98,22 @@ http://127.0.0.1:5000/
 ## Project Purpose
 
 This project was developed to practise Python programming, Flask web development, SQLite database operations, and frontend development.
+
+---
+
+## Application Screenshots
+
+### 1. Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 2. Add Employee
+![Add Employee](screenshots/add-employee.png)
+
+### 3. Edit Employee
+![Edit Employee](screenshots/edit-employee.png)
+
+### 4. Employee Profile
+![Employee Profile](screenshots/employee-profile.png)
+
+### 5. Search and Filter
+![Search and Filter](screenshots/search-filter.png)
